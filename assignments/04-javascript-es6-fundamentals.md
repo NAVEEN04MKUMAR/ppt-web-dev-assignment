@@ -1,152 +1,187 @@
-# Assignment Questions 4
+# Assignment 4 - JavaScript and ES6 Fundamentals
 
-<aside>
-💡 **Q.1** Explain Hoisting in JavaScript
+**Topics:** hoisting, temporal dead zone, `var` / `let` / `const`, ES6 features, template literals,
+`map` vs `forEach`, destructuring, default parameters, spread operator.
 
-Hoisting in JavaScript is a behavior where variable and function declarations are moved to the top of their containing scope during the compilation phase, before the code is executed. 
+**Status:** all 10 questions answered.
 
-console.log(x); // Outputs: undefined
+---
+
+## Q1. Explain hoisting in JavaScript
+
+Hoisting is JavaScript's behaviour of processing declarations **before** any code runs. During the
+creation phase of a scope, the engine registers every declaration, so they behave as if they were
+moved to the top of their scope (the code is not actually moved).
+
+- `var` declarations are hoisted and initialised to `undefined`.
+- Function declarations are hoisted together with their body, so they can be called before they appear.
+- `let`, `const` and `class` declarations are hoisted too, but stay **uninitialised** until their line runs
+  (see the temporal dead zone below).
+
+```js
+console.log(x); // undefined (declaration hoisted, assignment not)
 var x = 5;
 
-foo(); // Outputs: "Hello, world!"
+foo(); // "Hello, world!"
 function foo() {
   console.log("Hello, world!");
 }
+```
 
+## Q2. Explain the temporal dead zone (TDZ)
 
-💡 **Q.2** Explain Temporal Dead Zone?
-The Temporal Dead Zone (TDZ) is a concept in JavaScript that refers to the period between the creation of a variable using let or const and the point where it is actually declared and initialized with a value. 
-During this period, any attempt to access the variable will result in a ReferenceError.
-console.log(x); // Throws a ReferenceError: Cannot access 'x' before initialization
+The TDZ is the period from the start of a block until the line where a `let`, `const` or `class`
+variable is declared. The variable exists (it is hoisted) but is not initialised, so any access during
+this period throws a `ReferenceError`.
+
+```js
+console.log(x); // ReferenceError: Cannot access 'x' before initialization
 let x = 10;
+```
 
-💡 **Q.3** Difference between var & let?
- Re-declaration:
-var: Variables declared with var can be re-declared within the same scope without causing an error. 
-The subsequent declaration simply reassigns the existing variable.
-let: Variables declared with let cannot be re-declared within the same block scope. 
-Attempting to do so will result in a syntax error.
+## Q3. Difference between `var` and `let`
 
-Scoping:
-var: Variables declared with var have function-level scope.
-This means that they are accessible within the entire function in which they are defined, even if the definition is inside a block (like a loop or conditional statement).
-If declared outside of any function, they become global variables accessible throughout the entire program.
-let: Variables declared with let have block-level scope. 
-This means they are limited to the block (enclosed by curly braces) in which they are defined. 
-They are not accessible outside of that block.
+**Re-declaration**
 
-💡 **Q.4** What are the major features introduced in ECMAScript 6?
-Promises: Introduces a built-in way to manage asynchronous operations, making it easier to handle complex asynchronous flows and improve error handling.
-Map and Set: Offers new data structures (Map and Set) for managing collections of data, with support for custom keys and unique values.
-Typed Arrays: Introduces typed arrays for efficient manipulation of binary data, such as integers and floats, in a controlled and memory-efficient manner.
-Arrow Functions: Provides a concise syntax for writing functions, especially for short anonymous functions, and automatically binds the this value lexically.
+- `var`: can be re-declared in the same scope without an error.
+- `let`: cannot be re-declared in the same scope; doing so is a `SyntaxError`.
 
-💡 **Q.5** What is the difference between **`let`** and **`const`** ?
-let:
-Variables declared with let have block-level scope, meaning they are limited to the block (enclosed by curly braces) in which they are defined.
-let variables can be reassigned with a new value after their initial assignment.
+**Scope**
 
-const:
-Variables declared with const also have block-level scope, similar to let.
-const variables cannot be reassigned after their initial assignment. 
-Once assigned a value, it remains constant throughout the variable's scope.
+- `var`: function-scoped. A `var` declared inside a block (loop, `if`) is visible in the whole function.
+  At the top level of a script it becomes a property of the global object (`window` in browsers).
+- `let`: block-scoped - visible only inside the nearest `{ ... }`.
 
+**Hoisting**
 
-</aside>
+- `var` is initialised to `undefined` when hoisted; `let` is in the TDZ until its declaration.
 
-<aside>
-💡 **Q.6**  What is template literals in ES6 and how do you use them?
-Template literals in ECMAScript 6 (ES6) are a way to create strings with embedded expressions and multiline support. 
-They provide a more concise and readable syntax for string manipulation compared to traditional string concatenation.
+## Q4. What are the major features introduced in ECMAScript 6 (ES2015)?
 
-To use template literals, you wrap your string content in backticks ( ) instead of single or double quotes.
-Within the template literal, you can embed placeholders for expressions using ${expression}.
+- `let` and `const` (block scoping).
+- **Arrow functions** - concise syntax with lexical `this`.
+- **Classes** - `class`, `extends`, `super`, `constructor`.
+- **Template literals** - backtick strings with `${}` interpolation and multi-line support.
+- **Destructuring**, **default parameters**, **rest/spread** (`...`) for arrays and function arguments.
+- **Promises** - built-in handling of asynchronous operations.
+- **Modules** - `import` / `export`.
+- **`Map`, `Set`, `WeakMap`, `WeakSet`** collections.
+- **Iterators, generators** (`function*`) and the `for...of` loop.
+- **Symbols** and **typed arrays** for binary data.
+
+(Object spread `{ ...obj }` came later, in ES2018.)
+
+## Q5. What is the difference between `let` and `const`?
+
+- Both are block-scoped and both are in the TDZ before their declaration.
+- `let` variables can be reassigned.
+- `const` variables must be initialised when declared and cannot be reassigned.
+- `const` does **not** make a value immutable: the properties of a `const` object or array can still change.
+
+```js
+const user = { name: "Alice" };
+user.name = "Bob"; // allowed - mutating the object
+// user = {};      // TypeError: Assignment to constant variable.
+```
+
+## Q6. What are template literals in ES6 and how do you use them?
+
+Template literals are strings wrapped in backticks (`` ` ``). They support embedded expressions with
+`${expression}` and can span multiple lines without `\n`.
+
+```js
 const name = "Alice";
 const age = 30;
 const message = `Hello, my name is ${name} and I am ${age} years old.`;
 console.log(message);
+```
 
-💡 **Q.7** What’s difference between map & forEach?
-forEach() simply iterates over the array and executes a callback without creating a new array. 
-Use map() when you need to transform the elements and create a new array, and use forEach() when you want to perform an action on each element without creating a new array.
+## Q7. What is the difference between `map` and `forEach`?
 
+- `forEach()` runs a callback for each element and returns `undefined`. Use it for side effects (logging, updating something outside).
+- `map()` runs a callback for each element and returns a **new array** of the callback's return values. Use it to transform data.
+- Neither mutates the original array by itself.
+
+```js
 const numbers = [1, 2, 3, 4, 5];
+
 numbers.forEach((num) => {
   console.log(num);
 });
 
-const numbers = [1, 2, 3, 4, 5];
-const squaredNumbers = numbers.map((num) => {
-  return num * num;
-});
-console.log(squaredNumbers); // Outputs: [1, 4, 9, 16, 25]
+const squaredNumbers = numbers.map((num) => num * num);
+console.log(squaredNumbers); // [1, 4, 9, 16, 25]
+```
 
-💡 **Q.8** How can you destructure objects and arrays in ES6?
-Destructuring is a feature introduced in ECMAScript 6 (ES6) that allows you to extract values from objects and arrays into distinct variables
+## Q8. How can you destructure objects and arrays in ES6?
+
+Destructuring extracts values from objects or arrays into separate variables.
+
+**Objects** - match by property name:
+
+```js
 const person = {
-  firstName: "naven",
-  lastName: "kumar",
+  firstName: "Alice",
+  lastName: "Smith",
   age: 22,
 };
 
-// Destructuring object properties
 const { firstName, lastName, age } = person;
 
-console.log(firstName); // Outputs: "naveen"
-console.log(lastName);  // Outputs: "kumar"
-console.log(age);       // Outputs: 22
+console.log(firstName); // "Alice"
+console.log(lastName);  // "Smith"
+console.log(age);       // 22
+```
 
-Destructuring Arrays:
+**Arrays** - match by position:
 
-To destructure an array, you use square brackets [] and specify the positions of the elements you want to extract.
-
+```js
 const numbers = [1, 2, 3, 4, 5];
 
-// Destructuring array elements
 const [first, second, third] = numbers;
 
-console.log(first);  // Outputs: 1
-console.log(second); // Outputs: 2
-console.log(third);  // Outputs: 3
+console.log(first);  // 1
+console.log(second); // 2
+console.log(third);  // 3
+```
 
-💡 **Q.9** How can you define default parameter values in ES6 functions?
- we can define default parameter values for function parameters, 
-which are used when an argument is not explicitly passed or is undefined. 
-This feature allows you to provide sensible or fallback values for function arguments.
+## Q9. How can you define default parameter values in ES6 functions?
 
-ex:
+Write `param = defaultValue` in the parameter list. The default is used when the argument is missing or `undefined`.
+
+```js
 function greet(name = "Guest") {
   console.log(`Hello, ${name}!`);
 }
 
+greet();        // "Hello, Guest!"
+greet("Alice"); // "Hello, Alice!"
+```
 
-greet();         // Outputs: "Hello, Guest!"
-greet("Alice"); // Outputs: "Hello, Alice!"
-In this example, the name parameter of the greet function has a default value of "Guest".
-If we call greet() without providing an argument, the default value is used. 
-If we call greet("Alice"), the provided argument overrides the default value.
+## Q10. What is the purpose of the spread operator (`...`)?
 
-💡 **Q.10** What is the purpose of the spread operator (**`...`**) in ES6?
-1. Creating Array Copies:
-The spread operator can be used to create a shallow copy of an array.
+It expands an iterable (array, string) or an object into individual elements or properties.
 
-const originalArray = [1, 2, 3];
-const copiedArray = [...originalArray];
+1. **Copying arrays** (shallow copy):
 
-2. Object Literals:
-In object literals, the spread operator can be used to merge properties from one or more objects into a new object.
+   ```js
+   const originalArray = [1, 2, 3];
+   const copiedArray = [...originalArray];
+   ```
 
-const person = { firstName: "Alice", lastName: "Smith" };
-const details = { age: 30, ...person };
+2. **Merging objects** (object spread, ES2018). Later properties override earlier ones:
 
-console.log(details); // Outputs: { firstName: "Alice", lastName: "Smith", age: 30 }
+   ```js
+   const person = { firstName: "Alice", lastName: "Smith" };
+   const details = { age: 30, ...person };
+   console.log(details); // { age: 30, firstName: "Alice", lastName: "Smith" }
+   ```
 
-3. String to Characters:
-The spread operator can convert a string into an array of its individual characters.
+3. **String to characters**:
 
-const text = "hello";
-const characters = [...text];
-console.log(characters); // Outputs: ["h", "e", "l", "l", "o"]
+   ```js
+   const characters = [..."hello"];
+   console.log(characters); // ["h", "e", "l", "l", "o"]
+   ```
 
-The spread operator simplifies code and provides a more elegant way to work with arrays, objects, and other iterable data types. 
-It enhances readability, makes code concise, and allows for more flexible manipulation of data in various contexts.
+4. **Passing array elements as function arguments**: `Math.max(...[3, 7, 2])` returns `7`.

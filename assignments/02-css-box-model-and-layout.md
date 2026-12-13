@@ -1,72 +1,104 @@
-status:uncompleted  no:8,9,10,
+# Assignment 2 - CSS Box Model and Layout
 
+**Topics:** box model, selectors, viewport units, display types, `box-sizing`, `z-index`, Grid vs Flexbox, positioning.
 
-# Assignment Questions 2
+**Status:** the original submission was marked "uncompleted" (Q8-Q10), and Q1-Q3 had no answer either.
+Short answers for Q1-Q3 and Q8 were added during the repository cleanup and are marked *(added later)*.
+Coding tasks Q9 and Q10 were not submitted.
 
-<aside>
-💡 Q.1 What’s Box Model in CSS ?
+---
 
-</aside>
+## Q1. What is the box model in CSS? *(added later)*
 
-<aside>
-💡 Q.2 What are the Different Types of Selectors in CSS & what are the advantages of them?
+Every element is rendered as a rectangular box made of four layers, from inside out:
 
-</aside>
+1. **Content** - the text or image; sized by `width` / `height`.
+2. **Padding** - space between the content and the border.
+3. **Border** - the line around the padding.
+4. **Margin** - transparent space outside the border that separates the element from others.
 
-<aside>
-💡 Q.3 What is VW/VH ?
+With the default `box-sizing: content-box`, the rendered width is
+`width + padding-left + padding-right + border-left + border-right` (margin is outside the box).
 
-</aside>
+## Q2. What are the different types of selectors in CSS and their advantages? *(added later)*
 
-<aside>
-💡 Q.4 Whats difference between Inline, Inline Block and block ?
-1.Inline:
-Inline elements are displayed in a line, one after the other, and they do not start on a new.
+| Selector | Example | Selects |
+| --- | --- | --- |
+| Universal | `*` | every element |
+| Type | `p` | all `<p>` elements |
+| Class | `.card` | elements with `class="card"` |
+| ID | `#header` | the element with `id="header"` |
+| Attribute | `input[type="email"]` | elements with a matching attribute |
+| Descendant / child | `nav a`, `ul > li` | elements nested inside others |
+| Sibling | `h2 + p`, `h2 ~ p` | adjacent / following siblings |
+| Pseudo-class | `a:hover`, `li:nth-child(2)` | elements in a given state or position |
+| Pseudo-element | `p::first-line`, `::before` | a part of an element |
+| Grouping | `h1, h2` | several selectors with one rule |
 
-2.Inline-Block:
-Inline-block elements are displayed in a line, one after the other, like inline elements, but they can have a width and height set.
+Advantages: styles can be targeted precisely without extra markup, rules can be reused (classes),
+state-based styling needs no JavaScript (pseudo-classes), and specificity gives predictable overrides.
 
-3.Block:
-Block elements start on a new line and take up the full width available by default.
-They create line breaks before and after themselves and form a block-level box.
+## Q3. What are vw / vh? *(added later)*
 
+Viewport-relative length units. `1vw` is 1% of the viewport width and `1vh` is 1% of the viewport height.
+For example `height: 100vh` makes an element exactly as tall as the browser window, which is useful for
+full-screen hero sections and fluid typography.
 
-</aside>
+## Q4. What is the difference between inline, inline-block and block?
 
+1. **Inline** - flows within a line of text and does not start on a new line. `width` and `height` are
+   ignored, and vertical margin/padding does not push surrounding lines away. Examples: `<span>`, `<a>`.
+2. **Inline-block** - sits in the line like inline content, but respects `width`, `height`, padding and margin.
+3. **Block** - starts on a new line and takes the full available width by default. Examples: `<div>`, `<p>`.
 
-💡 Q.5 How is Border-box different from Content Box?
+## Q5. How is `border-box` different from `content-box`?
 
-1.Content-Box:
-Width and height are calculated based on the content size, excluding padding and border.
-2.Border-Box:
-Width and height include both the content size and any padding and border specified.
+1. **`content-box`** (default): `width` and `height` apply to the content only; padding and border are added on top.
+2. **`border-box`**: `width` and `height` include the content, padding and border, so the element keeps the size you set.
 
+```css
+.box { width: 200px; padding: 20px; border: 5px solid; }
+/* content-box: rendered width = 200 + 40 + 10 = 250px */
+/* border-box:  rendered width = 200px (content shrinks to 150px) */
+```
 
+## Q6. What is `z-index` and how does it function?
 
-💡 Q.6 What’s z-index and How does it Function ?
+`z-index` controls the stacking order of overlapping elements along the z-axis.
+An element with a higher `z-index` appears on top of elements with a lower value.
+It only applies to positioned elements (`position` other than `static`) and to flex/grid items, and it
+is compared within the same *stacking context*.
 
-It is a CSS property that controls the stacking order of positioned elements on the z-axis. 
-It determines the order in which elements are displayed on top of each other when they overlap in the document layout. 
-The higher the z-index value, the closer an element is to the viewer, and it will appear on top of elements with lower z-index values.
+## Q7. What are Grid and Flexbox and what is the difference between them?
 
+- **Flexbox** is a **one-dimensional** layout system: it arranges items along a single axis (a row *or* a
+  column) and is ideal for aligning and distributing items inside a component (navbars, button groups, cards in a row).
+- **Grid** is a **two-dimensional** layout system: it controls rows *and* columns at the same time and is
+  ideal for page layouts and complex structures.
 
+Rule of thumb: use Grid when you need a layout with multiple rows and columns, and Flexbox when you need
+to align items along one axis. They are often combined.
 
-💡 Q.7 What’s Grid & Flex and difference between them?****
-if we are working on a complex layout that requires a grid-like structure with multiple rows and column
- if you need to align items within a container along a single axis, CSS Flexbox is a more suitable.
+## Q8. Difference between absolute, relative, sticky and fixed position *(added later)*
 
-💡 Q.8 Difference between absolute and relative and sticky and fixed position explain with example.****
+- **`relative`** - the element stays in normal flow and is offset from its *own* original position by `top`/`left`/etc.
+  It also becomes the containing block for absolutely positioned children.
+- **`absolute`** - removed from normal flow; positioned relative to the nearest positioned ancestor (or the initial containing block).
+- **`fixed`** - removed from normal flow; positioned relative to the viewport, so it stays in place while scrolling.
+- **`sticky`** - behaves like `relative` until the scroll position reaches the given offset, then sticks like `fixed`
+  within its parent.
 
-</aside>
+```css
+.card   { position: relative; }
+.badge  { position: absolute; top: 8px; right: 8px; }   /* corner of .card */
+.navbar { position: sticky; top: 0; }                   /* sticks when scrolled */
+.chat   { position: fixed; bottom: 16px; right: 16px; } /* always visible */
+```
 
-<aside>
-💡 Q.9 Build Periodic Table as shown in the below image****
+## Q9. Build a periodic table layout
 
-</aside>
+Not submitted (the reference image from the original assignment is not included).
 
-![periodic table.png](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/41470e09-2a72-448e-b080-ed9ede4b3c76/periodic_table.png)
+## Q10. Build a responsive layout for desktop, tablet and mobile
 
-<aside>
-💡 **Q.10** Build Responsive Layout both desktop and mobile and Tablet, see below image for reference ?
-
-</aside>
+Not submitted.

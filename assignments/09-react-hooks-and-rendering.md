@@ -1,63 +1,76 @@
+# Assignment 9 - React Hooks, Data Flow and Rendering
 
-# Assignment Questions 9
+**Topics:** hooks, `useState`, passing data between components, `key` prop, immutable state updates,
+fragments, conditional rendering.
 
-<aside>
-💡 **Q.1** What are hooks in react? how to identify hooks?
+**Status:** Q1-Q3 are the original answers. Q4-Q7 had no answer in the original submission; short
+answers were added during the repository cleanup and are marked *(added later)*. Coding tasks Q8-Q10
+were not submitted.
 
-Hooks:
-They provide a way to add state and side effects to functional components, making it easier to manage stateful logic and reuse code
+---
 
-By convention, any function starting with "use" that is called within a functional component is a hook.
+## Q1. What are hooks in React? How do you identify hooks?
 
-💡 **Q.2** Explain useState Hook & what can you achieve with it?
+Hooks are functions that let function components use React features such as state (`useState`), side
+effects (`useEffect`), context (`useContext`) and refs (`useRef`). They make stateful logic reusable
+(through custom hooks) without class components.
 
-It allows you to add stateful behavior to functional components without the need for class components. 
-With useState, you can achieve dynamic and interactive UIs by managing and updating state within your components.
+Identification: by convention every hook's name starts with **`use`**. Hooks must follow the *rules of hooks*:
 
-User Input Handling: useState is often used to manage user input in forms or interactive components. 
-You can capture and update user input as state changes.
+- Call them only at the top level of a function component or a custom hook.
+- Do not call them inside loops, conditions or nested functions, so they run in the same order on every render.
 
-Toggle States: You can easily toggle between different states (e.g., showing/hiding content, enabling/disabling features) by updating the state variable.
+## Q2. Explain the `useState` hook and what you can achieve with it
 
-💡 **Q.3** How to pass data from one component to another component
+`useState` adds state to a function component. It returns the current value and a setter; calling the
+setter schedules a re-render with the new value.
 
-Passing data from one component to another component in React can be accomplished through several methods, depending on the relationship between the components and the direction of data flow.
+```jsx
+const [count, setCount] = useState(0);
+setCount(count + 1);
+setCount((prev) => prev + 1); // functional update when the new value depends on the old one
+```
 
-Props (Parent to Child):
-You can pass data from a parent component to a child component using props. This is the most straightforward way to share data within a component hierarchy.
+Typical uses:
 
-ParentComponent.js:
+- **User input** - controlled form fields.
+- **Toggles** - show/hide content, enable/disable features.
+- **Any UI data that changes over time** - counters, lists, fetched data, loading and error flags.
 
-import React from 'react';
-import ChildComponent from './ChildComponent';
+## Q3. How do you pass data from one component to another?
+
+**Props (parent to child)**
+
+```jsx
+// ParentComponent.jsx
+import ChildComponent from "./ChildComponent";
 
 function ParentComponent() {
-  const data = 'Hello from Parent';
+  const data = "Hello from Parent";
   return <ChildComponent data={data} />;
 }
 
 export default ParentComponent;
+```
 
-ChildComponent.js:
-
-import React from 'react';
-
+```jsx
+// ChildComponent.jsx
 function ChildComponent(props) {
   return <div>{props.data}</div>;
 }
 
 export default ChildComponent;
+```
 
- Callback Functions (Child to Parent):
-To pass data from a child component to a parent component, you can define a callback function in the parent and pass it as a prop to the child.
+**Callback functions (child to parent)** - the parent passes a function as a prop, and the child calls it with data.
 
-ParentComponent.js:
-
-import React, { useState } from 'react';
-import ChildComponent from './ChildComponent';
+```jsx
+// ParentComponent.jsx
+import { useState } from "react";
+import ChildComponent from "./ChildComponent";
 
 function ParentComponent() {
-  const [receivedData, setReceivedData] = useState('');
+  const [receivedData, setReceivedData] = useState("");
 
   const handleChildData = (data) => {
     setReceivedData(data);
@@ -72,75 +85,89 @@ function ParentComponent() {
 }
 
 export default ParentComponent;
+```
 
-ChildComponent.js:
-
-import React from 'react';
-
-function ChildComponent(props) {
-  const sendDataToParent = () => {
-    const data = 'Data from Child';
-    props.onDataReceived(data);
-  };
-
+```jsx
+// ChildComponent.jsx
+function ChildComponent({ onDataReceived }) {
   return (
-    <div>
-      <button onClick={sendDataToParent}>Send Data to Parent</button>
-    </div>
+    <button onClick={() => onDataReceived("Data from Child")}>
+      Send Data to Parent
+    </button>
   );
 }
 
 export default ChildComponent;
+```
 
-💡 **Q.4** What is the significance of the "key" prop in React lists, and why is it important to use it correctly?
+Other options for components far apart in the tree: lifting state up to a common parent, the Context
+API, or a state management library.
 
-</aside>
+## Q4. What is the significance of the `key` prop in React lists? *(added later)*
 
-<aside>
-💡 **Q.5** What is the significance of using "setState" instead of modifying state directly in React?
+When rendering a list, each item needs a `key` that is **unique among its siblings and stable between
+renders**. React uses keys to match items from the previous render with the new one, so it can
+reorder, insert or remove only the changed items and keep each item's state attached to the right element.
 
-</aside>
+Use a stable ID from the data (`key={todo.id}`). Avoid array indexes when the list can be reordered,
+filtered or have items inserted, because state and input values can end up on the wrong item.
 
-<aside>
-💡  **Q.6** Explain the concept of React fragments and when you should use them.
+```jsx
+<ul>
+  {todos.map((todo) => (
+    <li key={todo.id}>{todo.text}</li>
+  ))}
+</ul>
+```
 
-</aside>
+## Q5. Why use `setState` instead of modifying state directly? *(added later)*
 
-<aside>
-💡 **Q.7** How do you handle conditional rendering in React?
+- Changing state directly (e.g. `this.state.count = 1` or `items.push(x)`) does **not** tell React that
+  anything changed, so no re-render happens and the UI goes stale.
+- `setState` / the `useState` setter schedules a re-render and lets React batch several updates together.
+- React compares old and new state by reference. Creating a new object or array
+  (`setItems([...items, x])`) makes the change detectable and keeps previous state intact.
+- When the new value depends on the old one, use the functional form `setCount((c) => c + 1)` because
+  updates are applied asynchronously.
 
-</aside>
+## Q6. Explain React fragments and when to use them *(added later)*
 
-<aside>
-💡 **Q.8**  Create a Simple Todo Web App with following features Using React :
+A component must return a single root element. A **fragment** groups several children without adding
+an extra DOM node: `<React.Fragment>...</React.Fragment>` or the short form `<>...</>`.
 
-- An input button where users can type their tasks.
-- On clicking the submit button, the entered task should be displayed in the UI.
-- The UI layout should resemble the image provided.
+Use them when a wrapper `<div>` would break layout or HTML validity, e.g. returning several `<td>`
+cells inside a `<tr>`, or list items inside a `<ul>`. The long form can take a `key` when rendering
+fragments in a list.
 
-![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/d2144127-1975-4844-9ebd-fcbf44dc402f/Untitled.png)
+```jsx
+function Columns() {
+  return (
+    <>
+      <td>Name</td>
+      <td>Age</td>
+    </>
+  );
+}
+```
 
-</aside>
+## Q7. How do you handle conditional rendering in React? *(added later)*
 
-<aside>
-💡 **Q. 9** Expand the existing todo web app with two additional functionalities:
+- **`if` / early return** before the JSX:
 
-1. On clicking the "Update Status" button:
-    - Update the status of the task.
-    
-2. On clicking the "Remove Todo" button:
-    - Remove the selected todo from the UI.
-    - Ensure that the deleted todo is no longer visible in the todo list.
+  ```jsx
+  if (loading) return <p>Loading...</p>;
+  ```
 
-See below **Image** for **Reference** 
+- **Ternary operator** inside JSX: `{isLoggedIn ? <Dashboard /> : <Login />}`
+- **Logical `&&`** to render something or nothing: `{error && <p className="error">{error}</p>}`
+  (be careful with numbers: `{count && ...}` renders `0` when `count` is 0).
+- **Returning `null`** from a component renders nothing.
+- **Lookup object** for many cases: `const views = { home: <Home />, about: <About /> }; return views[page];`
 
-![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/d2144127-1975-4844-9ebd-fcbf44dc402f/Untitled.png)
+## Q8-Q10. Coding tasks
 
-</aside>
+Not submitted:
 
-<aside>
-💡 **Q. 10** Build Calculator Web app using React, See below image for reference
-
-![Untitled](https://s3-us-west-2.amazonaws.com/secure.notion-static.com/070b23de-76aa-4711-b5d5-4d48a1f6536d/Untitled.png)
-
-</aside>
+- **Q8** - todo app in React: type a task and show it on submit.
+- **Q9** - extend the todo app with "Update Status" and "Remove Todo".
+- **Q10** - calculator app in React.

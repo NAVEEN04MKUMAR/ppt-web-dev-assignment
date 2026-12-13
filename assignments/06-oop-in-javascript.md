@@ -1,271 +1,303 @@
-uncompleted: 3,10
-# Assignment Questions 6
+# Assignment 6 - Object-Oriented Programming in JavaScript
 
+**Topics:** constructors, `this`, `call`/`apply`/`bind`, OOP principles (abstraction, polymorphism,
+inheritance, encapsulation), classes, `super`.
 
-💡 **Q.1** What’s Constructor And Its Purpose?
+**Status:** Q3 and Q10 were marked "uncompleted" in the original submission; short answers were added
+during the repository cleanup and are marked *(added later)*. The encapsulation example (Q8) was
+corrected - the original claimed that `remote._volume` could not be read, which is not true.
 
-A constructor in JavaScript is a special method that is automatically called when an object is created from a class or a constructor function. 
-It is used to initialize the object's properties and set up its initial state. 
-Constructors allow you to define the blueprint for creating objects of a particular type or class.
+---
 
-The purpose of a constructor is to:
+## Q1. What is a constructor and what is its purpose?
 
-Initialize Properties: Constructors are used to set the initial values of an object's properties. 
-This ensures that an object is created in a valid and usable state.
+A constructor is a special function that is called automatically when an object is created with `new`,
+either the `constructor()` method of a `class` or a regular constructor function.
 
-Encapsulation: Constructors provide a way to encapsulate the process of object creation and initialization.
-This helps in organizing and managing the object's internal state.
+Purpose:
 
+- **Initialise properties** - give the new object a valid starting state.
+- **Encapsulate creation** - all set-up logic for an object type lives in one place, acting as a
+  blueprint for creating many similar objects.
 
+## Q2. Explain the `this` keyword and its purpose
 
-💡 **Q.2** Explain This Keyword and Its Purpose?
+`this` refers to the object a function is operating on. For regular functions its value is decided **at
+call time** by how the function is called:
 
-The this keyword in JavaScript is a special keyword that refers to the current instance of an object or the context in which a function is executed.
-The behavior of this depends on how and where it is used, and it allows you to access properties and methods of the current object or context.
+- `obj.method()` - `this` is `obj`.
+- `new Fn()` - `this` is the newly created object.
+- `fn.call(obj)` / `fn.apply(obj)` / `fn.bind(obj)` - `this` is explicitly set to `obj`.
+- A plain call `fn()` - `this` is `undefined` in strict mode (the global object otherwise).
 
-Arrow Functions:
-Arrow functions have a different behavior for this. They inherit the this value from their containing function or scope.
+**Arrow functions** do not have their own `this`; they use the `this` of the surrounding scope. That is
+why an arrow function is a poor choice for an object method:
 
+```js
 const person = {
-    name: "Alice",
-    sayHello: () => {
-        console.log(`Hello, my name is ${this.name}`);
-    }
+  name: "Alice",
+  sayHello: () => {
+    console.log(`Hello, my name is ${this.name}`);
+  },
 };
-person.sayHello(); // Output: "Hello, my name is undefined"
+person.sayHello(); // "Hello, my name is undefined" - `this` is not `person`
+```
 
-Dynamic Context:
+**Dynamic context:**
 
-The value of this is determined at runtime based on how a function is invoked. 
-It can change depending on the calling context, such as when a function is called with different objects or explicitly using functions like call, apply, or bind.
-
+```js
 function greet() {
-    console.log(`Hello, ${this.name}!`);
+  console.log(`Hello, ${this.name}!`);
 }
 
 const person1 = { name: "Alice" };
 const person2 = { name: "Bob" };
 
-greet.call(person1); // Output: "Hello, Alice!"
-greet.call(person2); // Output: "Hello, Bob!"
+greet.call(person1); // "Hello, Alice!"
+greet.call(person2); // "Hello, Bob!"
+```
 
+## Q3. What are `call`, `apply` and `bind`, and how do they differ? *(added later)*
 
-💡 **Q.3** What’s Call Apply Bind Method & Difference Between them
+All three set `this` for a function explicitly.
 
+| Method | Calls the function immediately? | How arguments are passed | Returns |
+| --- | --- | --- | --- |
+| `call(thisArg, a, b)` | yes | one by one | the function's result |
+| `apply(thisArg, [a, b])` | yes | as an array | the function's result |
+| `bind(thisArg, a, b)` | no | one by one (pre-filled) | a new function with `this` fixed |
 
-💡 **Q.4** Explain OOPS ?
-Object-Oriented Programming (OOP) is a programming paradigm that focuses on organizing code into objects, which are instances of classes.
-OOP promotes the concept of modeling real-world entities, their attributes, and their interactions in a structured and modular way. 
-It provides a set of principles and concepts to design and manage software systems more effectively.
+```js
+function introduce(greeting, punctuation) {
+  return `${greeting}, I am ${this.name}${punctuation}`;
+}
 
-💡 **Q.5** Whats Abstraction and Its Purpose?
- It refers to the process of simplifying complex reality by modeling classes of objects or systems that share common attributes or behaviors, while hiding unnecessary details. 
-In other words, abstraction allows you to focus on the essential aspects of an object or system while ignoring or abstracting away the non-essential details.
+const user = { name: "Alice" };
 
+introduce.call(user, "Hi", "!");     // "Hi, I am Alice!"
+introduce.apply(user, ["Hello", "."]); // "Hello, I am Alice."
+
+const boundIntro = introduce.bind(user, "Hey");
+boundIntro("?");                     // "Hey, I am Alice?"
+```
+
+## Q4. Explain OOP
+
+Object-Oriented Programming is a paradigm that organises code into **objects** that bundle data
+(properties) and behaviour (methods). Objects are usually created from classes (or, in JavaScript,
+linked through prototypes). It models real-world entities and is built on four principles:
+**abstraction, encapsulation, inheritance and polymorphism**.
+
+## Q5. What is abstraction and what is its purpose?
+
+Abstraction means exposing only the essential operations of an object and hiding the complex details
+of how they work. Users of the object work with a simple interface.
+
+```js
 class BankAccount {
-    constructor(accountNumber, accountHolder) {
-        this.accountNumber = accountNumber;
-        this.accountHolder = accountHolder;
-        this.balance = 0;
+  constructor(accountNumber, accountHolder) {
+    this.accountNumber = accountNumber;
+    this.accountHolder = accountHolder;
+    this.balance = 0;
+  }
+
+  deposit(amount) {
+    if (amount > 0) {
+      this.balance += amount;
+      console.log(`Deposited ${amount} into account ${this.accountNumber}`);
     }
+  }
 
-    deposit(amount) {
-        if (amount > 0) {
-            this.balance += amount;
-            console.log(`Deposited $${amount} into account ${this.accountNumber}`);
-        } 
+  withdraw(amount) {
+    if (amount > 0 && amount <= this.balance) {
+      this.balance -= amount;
+      console.log(`Withdrew ${amount} from account ${this.accountNumber}`);
+    }
+  }
 }
 
-    withdraw(amount) {
-        if (amount > 0 && amount <= this.balance) {
-            this.balance -= amount;
-            console.log(`Withdrew $${amount} from account ${this.accountNumber}`);
-        } 
-}
-}
-
-// Usage
-const account1 = new BankAccount("123456", "John Doe");
+const account1 = new BankAccount("123456", "Sample User");
 account1.deposit(1000);
 account1.withdraw(200);
+```
 
-The abstraction allows you to create and manage multiple bank accounts with a consistent and simplified interface, 
-without needing to worry about the internal workings of the account.
+Callers only use `deposit()` and `withdraw()`; the validation rules are hidden inside the class.
 
-💡 **Q.6** Whats Polymorphism and Purpose of it?
+## Q6. What is polymorphism and what is its purpose?
 
-Polymorphism is a fundamental concept in object-oriented programming that allows objects of different classes to be treated as objects of a common superclass. 
-It enables you to write code that can work with objects in a more generic and flexible way, without needing to know the specific type of each object
+Polymorphism ("many forms") lets objects of different classes be used through a common interface. Each
+class provides its own implementation of the same method, and calling code does not need to know the
+exact type.
 
-Driving Interface (Base Class): You define a basic set of rules for how vehicles should be driven.
-This includes a method called drive(), which all vehicles must have.
+- **Base class** - defines `drive()`, which every vehicle must have.
+- **Subclasses** - `Car` and `Motorcycle` each override `drive()` in their own way.
+- **Using polymorphism** - code calls `vehicle.drive()` without knowing which kind of vehicle it has.
 
-Vehicle Types (Subclasses): You create specific types of vehicles like cars, motorcycles, and bicycles, each following the "driving" rules.
-These vehicles have their own unique ways of implementing the drive() method.
-
-Using Polymorphism: Now, when you want to "drive" any vehicle, you don't need to know exactly what type it is. 
-You simply use the drive() method, and each vehicle knows how to move according to its type.
-
-Here's how it looks in simple code:
-
+```js
 class Vehicle {
-    drive() {
-        throw new Error("Subclasses must implement drive method.");
-    }
+  drive() {
+    throw new Error("Subclasses must implement drive method.");
+  }
 }
 
 class Car extends Vehicle {
-    drive() {
-        return "Driving a car vroom vroom!";
-    }
+  drive() {
+    return "Driving a car vroom vroom!";
+  }
 }
 
 class Motorcycle extends Vehicle {
-    drive() {
-        return "Riding a motorcycle vroom!";
-    }
+  drive() {
+    return "Riding a motorcycle vroom!";
+  }
 }
 
-}
-
-// Polymorphism in action
 function takeVehicleForSpin(vehicle) {
-    console.log(vehicle.drive());
+  console.log(vehicle.drive());
 }
 
-const car = new Car();
-takeVehicleForSpin(car);        // Outputs: Driving a car vroom vroom!
+takeVehicleForSpin(new Car());        // "Driving a car vroom vroom!"
+takeVehicleForSpin(new Motorcycle()); // "Riding a motorcycle vroom!"
+```
 
-💡 **Q.7**  Whats Inheritance and Purpose of it?
+## Q7. What is inheritance and what is its purpose?
 
-Inheritance in JavaScript refers to the mechanism by which one object can acquire the properties and methods of another object.
-It allows you to create a hierarchy of objects where one object (the child or subclass) inherits the attributes and behaviors of another object (the parent or superclass).
-In JavaScript, inheritance is implemented using prototypes.
+Inheritance lets one object or class (the child) reuse the properties and methods of another (the
+parent). In JavaScript it is implemented through the **prototype chain**; the `class ... extends`
+syntax is built on top of prototypes.
 
-Purpose of Inheritance in JavaScript:
+- **Code reuse** - shared behaviour is written once in the parent.
+- **Organisation** - related types form a clear hierarchy.
 
-Code Reusability: Inheritance enables you to create new objects based on existing objects, allowing you to reuse code and avoid redundancy. 
-Properties and methods defined in a parent object can be inherited by multiple child objects.
+Prototype-based version:
 
-Modularity and Organization: Inheritance helps you organize your code by creating a clear structure and hierarchy of objects. 
-It promotes a more organized and maintainable codebase by grouping related functionalities together.
-
-// Parent object (superclass)
+```js
 function Shape(color) {
-    this.color = color;
+  this.color = color;
 }
-Shape.prototype.getColor = function() {
-    return this.color;
+Shape.prototype.getColor = function () {
+  return this.color;
 };
 
-// Child objects (subclasses)
 function Circle(color, radius) {
-    Shape.call(this, color);
-    this.radius = radius;
+  Shape.call(this, color); // call the parent constructor
+  this.radius = radius;
 }
 
 Circle.prototype = Object.create(Shape.prototype);
 Circle.prototype.constructor = Circle;
 
-Circle.prototype.getArea = function() {
-    return Math.PI * this.radius * this.radius;
+Circle.prototype.getArea = function () {
+  return Math.PI * this.radius * this.radius;
 };
 
 const redCircle = new Circle("red", 5);
-console.log("Color:", redCircle.getColor());
-console.log("Area:", redCircle.getArea());
+console.log("Color:", redCircle.getColor()); // "red"
+console.log("Area:", redCircle.getArea());   // 78.53981633974483
+```
 
-💡 **Q.8** Whats Encapsulation and Purpose of it ?
-It refers to the practice of bundling data (attributes) and methods (functions) that operate on that data into a single unit, usually represented by a class.
-Encapsulation restricts direct access to the internal state of an object and provides controlled access through well-defined interfaces.
-The purpose of encapsulation is to promote data integrity, hide implementation details, and enhance code maintainability and security.
+## Q8. What is encapsulation and what is its purpose?
+
+Encapsulation bundles data and the methods that operate on it into one unit (a class) and restricts
+direct access to the internal state, exposing it only through well-defined methods. It protects data
+integrity, hides implementation details and makes code easier to maintain.
+
+A leading underscore such as `this._volume` is only a naming **convention** - the property can still be
+read and changed from outside. Real privacy in JavaScript uses `#private` class fields (ES2022) or closures:
+
+```js
 class RemoteControl {
-    constructor() {
-        this._volume = 50; // Private attribute
-    }
+  #volume = 50; // truly private field
 
-    increaseVolume() {
-        if (this._volume < 100) {
-            this._volume += 10;
-        }
-    }
+  increaseVolume() {
+    if (this.#volume < 100) this.#volume += 10;
+  }
 
-    decreaseVolume() {
-        if (this._volume > 0) {
-            this._volume -= 10;
-        }
-    }
+  decreaseVolume() {
+    if (this.#volume > 0) this.#volume -= 10;
+  }
 
-    getVolume() {
-        return this._volume;
-    }
+  getVolume() {
+    return this.#volume;
+  }
 }
 
 const remote = new RemoteControl();
-console.log(remote._volume); // Direct access prevented
+console.log(remote.volume); // undefined - the private field is not accessible
+// remote.#volume;          // SyntaxError outside the class
 
 remote.increaseVolume();
-console.log(remote.getVolume()); // Output: 60
+console.log(remote.getVolume()); // 60
+```
 
-In this example, the BankAccount class encapsulates the account number and balance as private attributes.
-The deposit, withdraw, and getBalance methods provide controlled access to modify and retrieve the account balance.
-The use of encapsulation helps protect the integrity of the account's internal state and enforces proper usage of the class
+The volume can only change through `increaseVolume()` / `decreaseVolume()`, which keep it between 0 and 100.
 
-💡 **Q.9** Explain Class in JavaScript?
+## Q9. Explain classes in JavaScript
 
-In JavaScript, a class is a blueprint or template for creating objects with similar properties and methods. 
-It is a fundamental concept in Object-Oriented Programming (OOP) that allows you to define the structure and behavior of objects in a structured and reusable way. 
-Classes provide a way to create multiple instances (objects) with consistent properties and behaviors.
+A class is a template for creating objects with the same properties and methods. JavaScript classes
+(ES6) are syntax on top of constructor functions and prototypes.
 
-The syntax for defining a class in JavaScript is as follows:
-
+```js
 class ClassName {
-    constructor(/* constructor parameters */) {
-        // Initialization code
-    }
+  constructor(/* parameters */) {
+    // initialisation code
+  }
 
-    method1(/* method parameters */) {
-        // Method code
-    }
-
-    method2(/* method parameters */) {
-        // Method code
-    }
-
-    // ... more methods
+  method1() {
+    // method code
+  }
 }
+```
 
-constructor:
-The constructor is a special method that is automatically called when an object is created from the class. It initializes the object's properties and sets up its initial state. You can pass parameters to the constructor to customize the object's creation.
+- **`constructor`** - called automatically by `new`; initialises the object's properties.
+- **Methods** - functions shared by all instances (stored on the prototype).
 
-Methods:
-Methods are functions defined within the class that specify the behavior of the objects created from the class. 
-These methods can operate on the object's properties and perform various tasks.
-
-Here's an example of defining and using a class in JavaScript
-
+```js
 class Person {
-    constructor(name, age) {
-        this.name = name;
-        this.age = age;
-    }
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
 
-    greet() {
-        console.log(`Hello, my name is ${this.name} and I'm ${this.age} years old.`);
-    }
+  greet() {
+    console.log(`Hello, my name is ${this.name} and I'm ${this.age} years old.`);
+  }
 }
 
-// Creating instances of the Person class
 const person1 = new Person("Alice", 25);
 const person2 = new Person("Bob", 30);
 
-// Calling the greet method on instances
-person1.greet(); // Output: "Hello, my name is Alice and I'm 25 years old."
-person2.greet(); // Output: "Hello, my name is Bob and I'm 30 years old."
+person1.greet(); // "Hello, my name is Alice and I'm 25 years old."
+person2.greet(); // "Hello, my name is Bob and I'm 30 years old."
+```
 
-In this example, the Person class is defined with a constructor that initializes the name and age properties.
-It also has a greet method that logs a greeting message using the object's properties.
-Two instances of the Person class are created, and the greet method is called on each instanc
+## Q10. What is the `super` keyword and what does it do? *(added later)*
 
-💡 **Q.10** What’s Super Keyword & What it does?
+`super` is used inside a subclass to access the parent class:
 
+- **`super(...)`** in a subclass constructor calls the parent constructor. It must be called before
+  `this` is used.
+- **`super.method()`** calls the parent's version of a method, usually from an overriding method.
+
+```js
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  speak() {
+    return `${this.name} makes a sound`;
+  }
+}
+
+class Dog extends Animal {
+  constructor(name, breed) {
+    super(name); // sets this.name via Animal's constructor
+    this.breed = breed;
+  }
+  speak() {
+    return `${super.speak()} - woof!`;
+  }
+}
+
+console.log(new Dog("Rex", "Labrador").speak()); // "Rex makes a sound - woof!"
+```
