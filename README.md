@@ -21,6 +21,34 @@ read directly on GitHub and used as revision notes.
 - Coding tasks that were not submitted are listed as **Not submitted** rather than removed, so the
   file shows the full assignment honestly.
 
+## Quick start (clone and run)
+
+**Prerequisites:** [Git](https://git-scm.com/downloads) and any modern web browser. Nothing to install or build:
+there is no `package.json`, no dependencies and no environment variables.
+
+```bash
+git clone https://github.com/NAVEEN04MKUMAR/ppt-web-dev-assignment.git
+cd ppt-web-dev-assignment
+```
+
+**Read the notes.** Start from the [Topic index](#topic-index) below; each assignment is a Markdown file in
+[`assignments/`](assignments). They render directly on GitHub; locally, any Markdown preview works
+(for example VS Code's *Open Preview*, `Ctrl+Shift+V`).
+
+**Open the DOM exercise.** Open `dom-practice/index.html` in your browser (double-click it in your file manager or
+drag it into a browser window); no server is needed. You should see the heading **Hello PW Skills** and a
+**Submit** button:
+
+- move the mouse over the heading: "Namaste Bachho" appears below it;
+- click the button: its text changes to "PW Skills" and it turns red on black with a yellow border.
+
+**Troubleshooting**
+
+- Nothing happens on hover or click: keep `index.html` and `script.js` together in `dom-practice/`
+  (the page loads `script.js` by a relative path) and check the browser console (`F12`) for errors.
+- The greeting does not appear when using the keyboard: it is wired to `mouseenter` on a heading, which cannot
+  receive focus (see the optimization ideas below).
+
 ## Topic index
 
 | # | File | Topics | Theory answered | Coding tasks |
@@ -61,6 +89,28 @@ No build step or dependencies. Open `dom-practice/index.html` in a browser:
 - Object-oriented JavaScript with prototypes and classes, and how `this` is bound.
 - React's component model, the Virtual DOM, hooks and one-way data flow.
 - How Express middleware, REST APIs and Mongoose fit together on the backend.
+
+## Optimization ideas
+
+**Notes site**
+- Publish `assignments/` as a GitHub Pages site (enable Pages on the default branch: the built-in Jekyll renders the
+  Markdown as is, or use MkDocs for a sidebar and search), and serve `dom-practice/` from the same site so the
+  exercise can be tried without cloning.
+- Add a "Contents" list of the 10 questions at the top of each long assignment file so answers can be linked directly.
+
+**Quality checks**
+- Add a GitHub Actions workflow running `markdownlint` and a link checker (e.g. `lychee`) over `assignments/` and
+  this README, so broken links and heading levels are caught on push.
+- Turn the JavaScript answers (hoisting, closures, promises, `call`/`apply`/`bind`) into small `.js` files with
+  `node:assert` checks that run with plain `node`, next to the Markdown that explains them.
+
+**DOM exercise**
+- Move the inline style changes in `restyleButton()` into a CSS class and toggle it with `classList.toggle`, so
+  clicking again restores the button and the styling stays in CSS.
+- Use `textContent` instead of `innerText` for plain text (it does not trigger a layout calculation).
+- Make the greeting reachable without a mouse: also listen for `focus` on an element that can receive it
+  (or show the greeting from a button), and mark the message with `aria-live="polite"` so screen readers announce it.
+- Load the script from `<head>` with `defer` instead of at the end of `<body>`.
 
 ## Possible improvements
 
